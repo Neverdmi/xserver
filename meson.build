@@ -33,6 +33,7 @@ add_project_link_arguments('-fvisibility=hidden', language : 'c')
 # global config data -- needs to be declared early
 conf_data = configuration_data()
 conf_data.set('_DIX_CONFIG_H_', '1')
+conf_data.set10('XSERVER_LOW_MEMORY_DEFAULT', get_option('low_memory'))
 
 if cc.get_id() in ['gcc', 'clang']
     test_wflags = [

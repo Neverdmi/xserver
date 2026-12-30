@@ -10,6 +10,13 @@ The XLibre Xserver is the community-managed display server for the [X Window Sys
     </figure>
 </p>
 
+## Low-memory builds
+
+This fork includes a compact software-rendered profile for older machines
+and an accelerated profile for modern hardware. Both use a bounded client
+I/O buffer cache by default without changing X11 request limits. See
+[build instructions and memory tests](doc/low-memory.md).
+
 ## Selected Features
 
 * All the good things from [X.Org Server](https://en.wikipedia.org/wiki/X.Org_Server), including its unreleased features

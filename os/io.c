@@ -134,8 +134,27 @@ static OsCommPtr AvailableInput = (OsCommPtr) NULL;
 				  bswap_32(((xBigReq *)(req))->length) : \
 				  ((xBigReq *)(req))->length)
 
-#define BUFSIZE 16384
-#define BUFWATERMARK 32768
+/*
+ * Low-memory mode changes allocation granularity and idle retention only.
+ * Request/reply lengths and the BIG-REQUESTS protocol limit stay unchanged.
+ * Set once, during command-line processing before any client connects.
+ */
+static Bool lowMemoryMode = XSERVER_LOW_MEMORY_DEFAULT;
+
+void
+OsSetLowMemoryMode(Bool enabled)
+{
+    lowMemoryMode = enabled;
+}
+
+Bool
+OsLowMemoryMode(void)
+{
+    return lowMemoryMode;
+}
+
+#define BUFSIZE (lowMemoryMode ? 4096 : 16384)
+#define BUFWATERMARK (2 * BUFSIZE)
 
 /*
  *   A lot of the code in this file manipulates a ConnectionInputPtr:
@@ -220,7 +239,7 @@ NextAvailableInput(OsCommPtr oc)
         if (AvailableInput != oc) {
             ConnectionInputPtr aci = AvailableInput->input;
 
-            if (aci->size > BUFWATERMARK) {
+            if (aci->size > BUFWATERMARK || (lowMemoryMode && FreeInputs)) {
                 free(aci->buffer);
                 free(aci);
             }
@@ -1015,7 +1034,7 @@ FlushClient(ClientPtr who, OsCommPtr oc)
     oco->count = 0;
     output_pending_clear(who);
 
-    if (oco->size > BUFWATERMARK) {
+    if (oco->size > BUFWATERMARK || (lowMemoryMode && FreeOutputs)) {
         free(oco->buf);
         free(oco);
     }
@@ -1077,7 +1096,7 @@ FreeOsBuffers(OsCommPtr oc)
     if (AvailableInput == oc)
         AvailableInput = (OsCommPtr) NULL;
     if ((oci = oc->input)) {
-        if (FreeInputs) {
+        if (FreeInputs || (lowMemoryMode && oci->size > BUFWATERMARK)) {
             free(oci->buffer);
             free(oci);
         }
@@ -1091,7 +1110,7 @@ FreeOsBuffers(OsCommPtr oc)
         }
     }
     if ((oco = oc->output)) {
-        if (FreeOutputs) {
+        if (FreeOutputs || (lowMemoryMode && oco->size > BUFWATERMARK)) {
             free(oco->buf);
             free(oco);
         }

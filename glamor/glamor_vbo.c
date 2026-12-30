@@ -1,5 +1,5 @@
 /*
- * Copyright © 2014 Intel Corporation
+ * Copyright Ãƒâ€šÃ‚Â© 2014 Intel Corporation
  *
  * Permission is hereby granted, free of charge, to any person obtaining a
  * copy of this software and associated documentation files (the "Software"),
@@ -30,6 +30,7 @@
 
 #include <assert.h>
 #include "glamor_priv.h"
+#include "os/io_priv.h"
 
 /** Default size of the VBO, in bytes.
  *
@@ -49,6 +50,7 @@ glamor_get_vbo_space(ScreenPtr screen, unsigned size, char **vbo_offset)
 {
     glamor_screen_private *glamor_priv = glamor_get_screen_private(screen);
     void *data;
+    const unsigned initial_vbo_size = OsLowMemoryMode() ? 128 * 1024 : GLAMOR_VBO_SIZE;
 
     glamor_make_current(glamor_priv);
 
@@ -60,7 +62,7 @@ glamor_get_vbo_space(ScreenPtr screen, unsigned size, char **vbo_offset)
                 glUnmapBuffer(GL_ARRAY_BUFFER);
 
             if (size > glamor_priv->vbo_size) {
-                glamor_priv->vbo_size = MAX(GLAMOR_VBO_SIZE, size);
+                glamor_priv->vbo_size = MAX(initial_vbo_size, size);
 
                 /* We aren't allowed to resize glBufferStorage()
                  * buffers, so we need to gen a new one.
@@ -108,7 +110,7 @@ glamor_get_vbo_space(ScreenPtr screen, unsigned size, char **vbo_offset)
             return NULL;
 
         if (glamor_priv->vbo_size < glamor_priv->vbo_offset + size) {
-            glamor_priv->vbo_size = MAX(GLAMOR_VBO_SIZE, size);
+            glamor_priv->vbo_size = MAX(initial_vbo_size, size);
             glamor_priv->vbo_offset = 0;
             glBufferData(GL_ARRAY_BUFFER,
                          glamor_priv->vbo_size, NULL, GL_STREAM_DRAW);
@@ -128,7 +130,7 @@ glamor_get_vbo_space(ScreenPtr screen, unsigned size, char **vbo_offset)
          * memory. We'll upload it through glBufferData() later.
          */
         if (glamor_priv->vbo_size < size) {
-            glamor_priv->vbo_size = MAX(GLAMOR_VBO_SIZE, size);
+            glamor_priv->vbo_size = MAX(initial_vbo_size, size);
             free(glamor_priv->vb);
             glamor_priv->vb = XNFalloc(glamor_priv->vbo_size);
         }

@@ -1,5 +1,5 @@
 /*
- * Copyright © 2014 Keith Packard
+ * Copyright Ã‚Â© 2014 Keith Packard
  *
  * Permission to use, copy, modify, distribute, and sell this software and its
  * documentation for any purpose is hereby granted without fee, provided that
@@ -29,6 +29,7 @@
 
 #include "Xprintf.h"
 #include "glamor_priv.h"
+#include "os/io_priv.h"
 #include "glamor_transform.h"
 #include "glamor_transfer.h"
 #include "Xext/render/glyphstr_priv.h"
@@ -578,7 +579,10 @@ glamor_composite_glyphs_init(ScreenPtr screen)
     /* Make glyph atlases of a reasonable size, but no larger than the maximum
      * supported by the hardware
      */
-    glamor_priv->glyph_atlas_dim = MIN(DEFAULT_ATLAS_DIM, glamor_priv->max_fbo_size);
+    /* A smaller cache saves shared system memory on integrated GPUs. Large
+     * glyphs already take the existing non-atlas rendering path. */
+    int atlas_dim = OsLowMemoryMode() ? 512 : DEFAULT_ATLAS_DIM;
+    glamor_priv->glyph_atlas_dim = MIN(atlas_dim, glamor_priv->max_fbo_size);
 
     /* Don't stick huge glyphs in the atlases */
     glamor_priv->glyph_max_dim = glamor_priv->glyph_atlas_dim / 8;

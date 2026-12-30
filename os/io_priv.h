@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: X11 OR MIT OR AGPL-3.0-or-later
  *
- * Copyright © 2024 Enrico Weigelt, metux IT consult <info@metux.net>
+ * Copyright Â© 2024 Enrico Weigelt, metux IT consult <info@metux.net>
  */
 #ifndef __XORG_OS_IO_H
 #define __XORG_OS_IO_H
@@ -34,7 +34,7 @@ typedef struct {
  * @note Even though this is an internal API, the symbol is exported
  *       (_X_EXPORT) because in-tree modules that may be built as separate
  *       shared objects (e.g. GLX) need to link against it. It is NOT meant
- *       to be used by external drivers / modules — those keep using the
+ *       to be used by external drivers / modules â€” those keep using the
  *       legacy WriteToClient() entry point.
  *
  * @param who    the client to write to
@@ -43,6 +43,11 @@ typedef struct {
  * @return       number of bytes buffered, 0 on no-op, -1 on error
  */
 _X_EXPORT int dixWriteToClient(ClientPtr who, int count, const void *buf);
+
+/* Must be called before client I/O starts. */
+void OsSetLowMemoryMode(Bool enabled);
+/* Used by in-tree graphics modules; not a driver configuration API. */
+_X_EXPORT Bool OsLowMemoryMode(void);
 
 int FlushClient(ClientPtr who, OsCommPtr oc);
 void FreeOsBuffers(OsCommPtr oc);

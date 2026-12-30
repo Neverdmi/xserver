@@ -116,6 +116,7 @@ __stdcall unsigned long GetTickCount(void);
 #include "os/cmdline.h"
 #include "os/client_priv.h"
 #include "os/ddx_priv.h"
+#include "os/io_priv.h"
 #include "os/log_priv.h"
 #include "os/osdep.h"
 #include "os/serverlock.h"
@@ -298,6 +299,8 @@ UseMsg(void)
     ErrorF("-namespace <conf>      Enable NAMESPACE extension with given config file\n");
 #endif /* CONFIG_NAMESPACE */
     LockServerUseMsg();
+    ErrorF("-lowmem                use small client buffers and graphics caches\n");
+    ErrorF("-normalmem             use normal client buffering\n");
     ErrorF("-maxclients n          set maximum number of clients (power of two)\n");
     ErrorF("-nolisten string       don't listen on protocol\n");
     ErrorF("-listen string         listen on protocol\n");
@@ -578,6 +581,10 @@ ProcessCommandLine(int argc, char *argv[])
                 DisableServerLock();
         }
 #endif
+        else if (strcmp(argv[i], "-lowmem") == 0)
+            OsSetLowMemoryMode(TRUE);
+        else if (strcmp(argv[i], "-normalmem") == 0)
+            OsSetLowMemoryMode(FALSE);
         else if ( strcmp( argv[i], "-maxclients") == 0)
         {
             if (++i < argc) {
